@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <h1>チャットルーム</h1>
+  <div id="chat-log"></div>
+  <input type="text" id="msg" placeholder="メッセージを入力">
+  <button onclick="send()">送信</button>
+
+  <script>
+    const socket = new WebSocket('ws://localhost:3001/ws');
+
+    function appendLog(sender, text) {
+      const p = document.createElement('p');
+      p.textContent = sender + ': ' + text; // XSS対策でtextContentを使用
+      document.getElementById('chat-log').appendChild(p);
+    }
+
+    // サーバーからの返信を受け取る(今回は使わないが念のため残す場合)
+    socket.onmessage = (event) => {
+      appendLog('ボット', event.data);
+    };
+
+    function send() {
+      const msg = document.getElementById('msg').value;
+      if (!msg) return;
+
+      // 1. 自分のメッセージを表示
+      appendLog('あなた', msg);
+
+      // 2. 送った内容によって返信を決める
+      let reply;
+      if (msg === 'うん、それはいいね') {
+        reply = '真似すんなよ';
+      } else {
+        reply = 'うん、それはいいね';
+      }
+      appendLog('ボット', reply);
+
+      document.getElementById('msg').value = '';
+    }
+  </script>
+</body>
+</html>
